@@ -1,20 +1,44 @@
+import React from 'react';
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  useFonts,
+} from '@expo-google-fonts/inter';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { TaskProvider } from './src/context/TaskContext';
+import { ThemeProvider } from './src/context/ThemeContext';
+import { useTheme } from './src/hooks/useTheme';
+import { DashboardScreen } from './src/screens/DashboardScreen';
 
-export default function App() {
+function AppShell() {
+  const { isDark } = useTheme();
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <TaskProvider>
+        <DashboardScreen />
+      </TaskProvider>
+    </>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+export default function App() {
+  const [fontsLoaded] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+  });
+
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider fontsLoaded={fontsLoaded}>
+        <AppShell />
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}
