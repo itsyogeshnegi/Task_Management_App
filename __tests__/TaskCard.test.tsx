@@ -2,6 +2,7 @@ import React from 'react';
 import { Platform } from 'react-native';
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { BrandLogo } from '../src/components/common/BrandLogo';
 import { TaskCard } from '../src/components/tasks/TaskCard';
 import { ThemeProvider } from '../src/context/ThemeContext';
 import type { Task } from '../src/types/task.types';
@@ -74,5 +75,29 @@ describe('TaskCard strikethrough behavior', () => {
         }),
       ])
     );
+  });
+
+  it('uses a css-to-react-native compatible web fallback font before Inter loads', async () => {
+    Object.defineProperty(Platform, 'OS', {
+      value: 'web',
+      configurable: true,
+    });
+
+    const { getTypography } = require('../src/theme/typography');
+    const { toStyleSheet, css } = require('styled-components/native');
+    const webFonts = getTypography(false).fonts;
+    expect(webFonts.bold).toBe('sans-serif');
+    const style = toStyleSheet(css`
+      font-family: ${webFonts.bold};
+    `);
+    expect(style.fontFamily).toBe('sans-serif');
+
+    await render(
+      <ThemeProvider fontsLoaded={false}>
+        <BrandLogo />
+      </ThemeProvider>
+    );
+
+    expect(await screen.findByText('TaskFlow')).toBeTruthy();
   });
 });
